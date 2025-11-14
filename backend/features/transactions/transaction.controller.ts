@@ -54,19 +54,19 @@ export const getTransactionsForMe = async (req: Request, res: Response) => {
   const uid = req.userId as string | null;
   if (uid) {
     const uidObject = new mongoose.Types.ObjectId(uid);
-    const items = await TransactionModel.findOne({ uidObject });
-    return res.json({ transactions: items });
+    const transactions = await TransactionModel.findOne({ uidObject });
+    return res.json({ transactions: transactions });
   }
 };
 
 // GET /api/transactions/:id
-export const getTransactionById = (req: Request, res: Response) => {
+export const getTransactionById = async (req: Request, res: Response) => {
   const { id } = req.params;
-  const t = STORE[id];
-  if (!t) {
+  const transactions = await TransactionModel.findOne({ id });
+  if (!transactions) {
     return res.status(404).json({ error: 'Not found' });
   }
-  return res.json({ transaction: t });
+  return res.json({ transaction: transactions });
 };
 
 // POST /api/transactions this is for creating borrow request
