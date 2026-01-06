@@ -1,10 +1,9 @@
 import { queryClient } from '@/lib/queryClient';
-import { userQueryKey } from '@/main';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { authService } from '../services/authService';
 import { loginSchema } from '../../../../../shared/dist/loginSchema';
-
+import { userQueryKey } from '@/router/router';
 export function useLoginViewModel({ onSuccess }: { onSuccess: () => void }) {
   const [error, setError] = useState('');
 

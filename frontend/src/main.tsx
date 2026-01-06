@@ -1,51 +1,48 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-
 import './index.css';
-import { routeTree } from './routeTree.gen.ts';
-import { createRouter, RouterProvider } from '@tanstack/react-router';
-import { queryClient } from './lib/queryClient.ts';
-import { QueryClientProvider, queryOptions } from '@tanstack/react-query';
-import { authService } from './features/auth/services/authService.ts';
-import { AxiosError } from 'axios';
-import AutoLogoutProvider from './features/auth/components/AutoLogoutProvider.tsx';
+import { RouterProvider } from '@tanstack/react-router';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from './lib/queryClient';
+import AutoLogoutProvider from './features/auth/components/AutoLogoutProvider';
+import { useAuthViewModel } from './features/auth/viewmodels/useAuthViewModel';
+import { router, userQueryConfig } from './router/router';
+import type { RouterContext } from './router/context';
 
-export const userQueryKey = 'auth-user';
+function AppRouter() {
+  const auth = useAuthViewModel();
 
-const userQueryConfig = queryOptions({
-  queryKey: [userQueryKey],
-  queryFn: async ({ signal }) => {
-    try {
-      return await authService.getCurrentUser({ signal });
-    } catch (error) {
-      if (error instanceof AxiosError) {
-        if (error.response?.status === 401) {
-          return null;
-        }
+  if (auth.isLoading) {
+    return null; // or <Spinner />
+  }
+
+  return (
+    <RouterProvider
+      router={router}
+      context={
+        {
+          queryClient,
+          authUser: auth.user,
+          getUser: () => queryClient.ensureQueryData(userQueryConfig),
+        } as RouterContext
       }
+    />
+  );
+}
 
-      throw error;
-    }
-  },
-  staleTime: Infinity,
-});
-
-export const router = createRouter({
-  routeTree,
-  context: {
-    queryClient,
-    getUser: () => queryClient.ensureQueryData(userQueryConfig),
-  },
-  defaultPreload: 'intent',
-  defaultPreloadStaleTime: 0,
-  scrollRestoration: true,
-});
+export function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AppRouter />
+    </QueryClientProvider>
+  );
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <AutoLogoutProvider>
-        <RouterProvider router={router} />
+        <AppRouter />
       </AutoLogoutProvider>
     </QueryClientProvider>
   </StrictMode>

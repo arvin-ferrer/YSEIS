@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { authService } from '../services/authService';
-import { router } from '@/main';
+import { router } from '@/router/router';
 
 const IDLE_TIMEOUT = Number(import.meta.env.VITE_IDLE_TIMEOUT) || 1800 * 1000; //logout in half an hour
 const WARNING_DURATION =

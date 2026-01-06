@@ -1,4 +1,4 @@
-import { router } from '@/main';
+import { router } from '@/router/router';
 import Axios, { type InternalAxiosRequestConfig } from 'axios';
 
 function authRequestInterceptor(config: InternalAxiosRequestConfig) {

@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminDashboardRouteImport } from './routes/admin/dashboard'
+import { Route as AdminLayoutRouteImport } from './routes/admin/_layout'
 import { Route as AuthDashboardRouteImport } from './routes/_auth/_dashboard'
 import { Route as AuthDashboardTransactionsRouteImport } from './routes/_auth/_dashboard/transactions'
 import { Route as AuthDashboardInventoryRouteImport } from './routes/_auth/_dashboard/inventory'
@@ -29,6 +31,16 @@ const AuthRoute = AuthRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminDashboardRoute = AdminDashboardRouteImport.update({
+  id: '/admin/dashboard',
+  path: '/admin/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLayoutRoute = AdminLayoutRouteImport.update({
+  id: '/admin/_layout',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthDashboardRoute = AuthDashboardRouteImport.update({
@@ -55,6 +67,8 @@ const AuthDashboardBorrowRoute = AuthDashboardBorrowRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/sign-in': typeof SignInRoute
+  '/admin': typeof AdminLayoutRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/borrow': typeof AuthDashboardBorrowRoute
   '/inventory': typeof AuthDashboardInventoryRoute
   '/transactions': typeof AuthDashboardTransactionsRoute
@@ -62,6 +76,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/sign-in': typeof SignInRoute
+  '/admin': typeof AdminLayoutRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/borrow': typeof AuthDashboardBorrowRoute
   '/inventory': typeof AuthDashboardInventoryRoute
   '/transactions': typeof AuthDashboardTransactionsRoute
@@ -72,21 +88,39 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/_auth/_dashboard': typeof AuthDashboardRouteWithChildren
+  '/admin/_layout': typeof AdminLayoutRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/_auth/_dashboard/borrow': typeof AuthDashboardBorrowRoute
   '/_auth/_dashboard/inventory': typeof AuthDashboardInventoryRoute
   '/_auth/_dashboard/transactions': typeof AuthDashboardTransactionsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sign-in' | '/borrow' | '/inventory' | '/transactions'
+  fullPaths:
+    | '/'
+    | '/sign-in'
+    | '/admin'
+    | '/admin/dashboard'
+    | '/borrow'
+    | '/inventory'
+    | '/transactions'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sign-in' | '/borrow' | '/inventory' | '/transactions'
+  to:
+    | '/'
+    | '/sign-in'
+    | '/admin'
+    | '/admin/dashboard'
+    | '/borrow'
+    | '/inventory'
+    | '/transactions'
   id:
     | '__root__'
     | '/'
     | '/_auth'
     | '/sign-in'
     | '/_auth/_dashboard'
+    | '/admin/_layout'
+    | '/admin/dashboard'
     | '/_auth/_dashboard/borrow'
     | '/_auth/_dashboard/inventory'
     | '/_auth/_dashboard/transactions'
@@ -96,6 +130,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRouteWithChildren
   SignInRoute: typeof SignInRoute
+  AdminLayoutRoute: typeof AdminLayoutRoute
+  AdminDashboardRoute: typeof AdminDashboardRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -119,6 +155,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/dashboard': {
+      id: '/admin/dashboard'
+      path: '/admin/dashboard'
+      fullPath: '/admin/dashboard'
+      preLoaderRoute: typeof AdminDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/_layout': {
+      id: '/admin/_layout'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminLayoutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_auth/_dashboard': {
@@ -182,6 +232,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRouteWithChildren,
   SignInRoute: SignInRoute,
+  AdminLayoutRoute: AdminLayoutRoute,
+  AdminDashboardRoute: AdminDashboardRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,8 +1,8 @@
 import { apiClient } from '@/lib/apiClient';
 import { queryClient } from '@/lib/queryClient';
-import { router, userQueryKey } from '@/main';
-import { type User } from '@schemas/userSchema';
+import type { User } from '@schemas/userSchema';
 import type { AxiosRequestConfig } from 'axios';
+import { router, userQueryKey } from '@/router/router';
 
 export const authService = {
   async register(user: User) {
@@ -21,7 +21,10 @@ export const authService = {
 
   async getCurrentUser(config?: AxiosRequestConfig): Promise<User | null> {
     try {
-      const data = (await apiClient.get<User>('/users/me', config)) as unknown as User;
+      const data = (await apiClient.get<User>(
+        '/users/me',
+        config
+      )) as unknown as User;
       return data;
     } catch {
       return null;
