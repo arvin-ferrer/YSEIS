@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { use, useState } from 'react';
 import type {
   ItemPopulated as Item,
   BorrowFormData,
@@ -28,8 +28,10 @@ import {
 } from '@/components/ui/select';
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Package, Search, Filter, Layers } from 'lucide-react';
+import { useAuthViewModel } from '@/features/auth/viewmodels/useAuthViewModel';
 
 export function ItemsView() {
+  const { isAdmin } = useAuthViewModel();
   const {
     items,
     isLoading,
@@ -301,15 +303,16 @@ export function ItemsView() {
               </div>
             </PopoverContent>
           </Popover>
-
-          <Button
-            onClick={handleOpenMultiBorrow}
-            disabled={availableItems.length == 0}
-            variant={availableItems.length === 0 ? 'ghost' : 'neutral'}
-          >
-            <Layers className="mr-2 h-4 w-4" />
-            Multi Borrow {selectedItems.size > 0 && `(${selectedItems.size})`}
-          </Button>
+          {!isAdmin && (
+            <Button
+              onClick={handleOpenMultiBorrow}
+              disabled={availableItems.length == 0}
+              variant={availableItems.length === 0 ? 'ghost' : 'neutral'}
+            >
+              <Layers className="mr-2 h-4 w-4" />
+              Multi Borrow {selectedItems.size > 0 && `(${selectedItems.size})`}
+            </Button>
+          )}
         </div>
       </div>
 
