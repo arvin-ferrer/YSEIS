@@ -1,7 +1,7 @@
 import { apiClient } from '@/lib/apiClient';
 import { queryClient } from '@/lib/queryClient';
-import { router, userQueryKey } from '@/main';
 import { type User } from '@schemas/userSchema';
+import { router, userQueryKey } from '@/router/router';
 import type { AxiosRequestConfig } from 'axios';
 
 export const authService = {

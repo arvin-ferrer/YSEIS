@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { router } from '@/main';
+import { router } from '@/router/router';
 import { useLogout } from '@/hooks/useLogout';
 import { toast } from 'sonner';
 

@@ -15,10 +15,12 @@ dotenv.config();
 const app = express();
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL?.replace(/\/$/, ''),
-    credentials: true,
+    origin: 'http://localhost:5173',
+    credentials: true, // Allow cookies/headers to be sent
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   })
 );
+
 app.use(express.json());
 
 // swagger ui for docs purposes
