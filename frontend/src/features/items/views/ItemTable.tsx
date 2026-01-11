@@ -19,7 +19,16 @@ import {
 } from '@/components/ui/pagination';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, ChevronRight, CircleArrowDown } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  CircleArrowDown,
+  Delete,
+  Trash,
+  SquarePen,
+} from 'lucide-react';
+
+import { useAuthViewModel as userAuthViewModel } from '@/features/auth/viewmodels/useAuthViewModel';
 
 type Props = {
   items: ItemPopulated[];
@@ -44,6 +53,7 @@ export function ItemTable({
   onToggleAll,
   showCheckboxes,
 }: Props) {
+  const { isAdmin } = userAuthViewModel();
   // helper to safely get custodian name
   const getCustodianDisplay = (custodian: Item['custodian']) => {
     if (!custodian) return '—';
@@ -127,12 +137,12 @@ export function ItemTable({
                   <TableCell className="capitalize">{item.type}</TableCell>
                   <TableCell className="text-muted-foreground">
                     <Badge variant={'outline'} className="pl-0.5 pr-1.5">
-                      <Avatar className="size-4 rounded-full">
+                      {/* <Avatar className="size-4 rounded-full">
                         <AvatarImage src={item.custodian.avatar} />
                         <AvatarFallback className="rounded-lg text-[0.6rem]">
                           {item.custodian.name.slice(0, 2)}
                         </AvatarFallback>
-                      </Avatar>
+                      </Avatar> */}
                       {getCustodianDisplay(item.custodian)}
                     </Badge>
                   </TableCell>
@@ -145,14 +155,25 @@ export function ItemTable({
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button
-                      variant="outline"
-                      disabled={!isAvailable}
-                      onClick={() => onBorrow(item)}
-                    >
-                      <CircleArrowDown />
-                      Borrow
-                    </Button>
+                    {!isAdmin ? (
+                      <Button
+                        variant="outline"
+                        disabled={!isAvailable}
+                        onClick={() => onBorrow(item)}
+                      >
+                        <CircleArrowDown />
+                        Borrow
+                      </Button>
+                    ) : (
+                      <div className="flex justify-end gap-2">
+                        <Button size="icon" variant="outline">
+                          <SquarePen className="h-4 w-4" />
+                        </Button>
+                        <Button size="icon" variant="outline">
+                          <Trash className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    )}
                   </TableCell>
                 </TableRow>
               );
