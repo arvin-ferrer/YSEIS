@@ -9,10 +9,10 @@ import {
 import { authenticate, authorize, Role } from '../../middleware/auth';
 import { validate } from '../../middleware/validate';
 import { itemSchema, updateItemSchema } from '@schemas/itemSchema';
+import { upload } from '../../middleware/upload';
 
 const itemsRouter = express.Router();
 
-// If user didn't include a custodian, add the authenticated user's id
 const fillCustodianFromAuth = (
   req: express.Request,
   _res: express.Response,
@@ -24,6 +24,38 @@ const fillCustodianFromAuth = (
   }
   next();
 };
+
+const processUpload = (
+  req: express.Request,
+  res: express.Response,
+  next: express.NextFunction
+) => {
+  if (req.file) {
+    const fileData = req.file as any;
+    const fileId = fileData.id || fileData.filename;
+
+    if (fileId) {
+      req.body.avatar = fileId.toString();
+    }
+  } else {
+    const isGarbage =
+      !req.body.avatar ||
+      req.body.avatar === 'undefined' ||
+      req.body.avatar === 'null' ||
+      req.body.avatar === 'string' ||
+      req.body.avatar === '';
+
+    if (isGarbage) {
+      console.log('-> Cleaning up invalid avatar value:', req.body.avatar);
+      delete req.body.avatar;
+    }
+  }
+
+  if (req.body.custodian === 'string') delete req.body.custodian;
+
+  next();
+};
+
 /**
  * @swagger
  * tags:
@@ -97,9 +129,28 @@ itemsRouter.get('/:id', getItemById);
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
- *             $ref: '#/components/schemas/ItemInput'
+ *             type: object
+ *             required: [name, type, quantity, location, status, avatar]
+ *             properties:
+ *               avatar:
+ *                 type: string
+ *                 format: binary
+ *                 description: The image file to upload
+ *               name:
+ *                 type: string
+ *               type:
+ *                 type: string
+ *               quantity:
+ *                 type: integer
+ *               location:
+ *                 type: string
+ *               status:
+ *                 type: string
+ *                 enum: [available, unavailable]
+ *               custodian:
+ *                 type: string
  *     responses:
  *       '201':
  *         description: Item created
@@ -116,6 +167,8 @@ itemsRouter.post(
   '/',
   authenticate,
   authorize(Role.ADMIN),
+  upload.single('avatar'),
+  processUpload,
   fillCustodianFromAuth,
   validate(itemSchema),
   createItem
@@ -125,6 +178,8 @@ itemsRouter.put(
   '/:id',
   authenticate,
   authorize(Role.ADMIN),
+  processUpload,
+  upload.single('avatar'),
   validate(updateItemSchema),
   updateItem
 );
@@ -150,16 +205,16 @@ export default itemsRouter;
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
- *           schema:
+ *          application/json:
+ *            schema:
  *             $ref: '#/components/schemas/ItemInput'
  *     responses:
  *       '200':
- *         description: Updated item
+ *         description:  Updated item
  *         content:
  *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Item'
+ *            schema:
+ *              $ref: '#/components/schemas/Item'
  *       '401':
  *         description: Unauthorized
  *       '403':

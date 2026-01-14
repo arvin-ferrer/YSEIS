@@ -1,0 +1,24 @@
+# Root
+node_modules
+**/node_modules
+
+# pnpm
+.pnpm
+**/.pnpm-store
+
+# Dev junk
+.git
+.gitignore
+.vscode
+.DS_Store
+
+# Logs
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build output
+dist
+build
+coverage

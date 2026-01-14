@@ -26,6 +26,8 @@ import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swagger';
 import { errorHandler } from './middleware/error';
 import { startNotificationScheduler } from './features/notifications/notification.cron';
+import multer from 'multer';
+import fileRouter from './features/files/file.route';
 
 dotenv.config();
 
@@ -58,6 +60,7 @@ io.on('connection', socket => {
 });
 
 // Express Middleware
+
 app.use(
   cors({
     origin: 'http://localhost:5173',
@@ -86,6 +89,7 @@ app.use('/api/transactions', transactionRouter);
 app.use('/api/users', usersRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/notifications', notificationRouter);
+app.use('/api/files', fileRouter);
 
 // Error Handler
 app.use(

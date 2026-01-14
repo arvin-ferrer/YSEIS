@@ -4,7 +4,7 @@ const ItemsSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
     type: { type: String, required: true },
-    avatar: { type: String },
+    avatar: { type: mongoose.Schema.Types.ObjectId, ref: 'File' },
     quantity: { type: Number, required: true, min: 0 },
     location: { type: String, required: true },
     custodian: {

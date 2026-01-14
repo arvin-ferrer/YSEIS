@@ -2,6 +2,8 @@ import { Request, Response, NextFunction } from 'express';
 import ItemModel from './item.model';
 import { UserModel } from '../users/user.model';
 import { NotFoundError } from '../../errors';
+import mongoose from 'mongoose';
+import { uploadToGridFS } from '../../utils/gridfs';
 
 // GET api/items
 export const getItems = async (
@@ -126,10 +128,16 @@ export const createItem = async (
     const payload = req.body;
     const custodian = payload.custodian || req.userId;
 
+    let avatarId = undefined;
+    if (req.file) {
+      avatarId = await uploadToGridFS(req.file);
+    }
+
     const newItem = new ItemModel({
       ...payload,
       custodian,
       status: payload.status ?? 'available',
+      avatar: avatarId, // store the file ID if uploaded
     });
 
     await newItem.save();
@@ -188,6 +196,14 @@ export const deleteItem = async (
 
     if (!item) {
       throw new NotFoundError('Item not found');
+    }
+
+    if (item.avatar) {
+      const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db!, {
+        bucketName: 'uploads',
+      });
+
+      await bucket.delete(new mongoose.Types.ObjectId(item.avatar));
     }
 
     res.json({ item });

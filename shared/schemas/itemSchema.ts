@@ -6,10 +6,10 @@ const objectIdSchema = z
 
 export const itemSchema = z.object({
   id: objectIdSchema.optional(),
-  avatar: z.url('Avatar must be a valid URL'),
+  avatar: objectIdSchema.optional(),
   name: z.string().min(1, 'Name is required'),
   type: z.string().min(1, 'Type is required'),
-  quantity: z.number().int().nonnegative('Quantity must be 0 or more'),
+  quantity: z.coerce.number().int().nonnegative('Quantity must be 0 or more'),
   custodian: objectIdSchema.optional(),
   location: z.string().min(1, 'Location is required'),
   status: z.enum(['available', 'unavailable', 'deleted']),
@@ -34,7 +34,7 @@ export type ItemPopulated = Omit<Item, 'custodian'> & {
 export type ItemUpdate = z.infer<typeof updateItemSchema>;
 
 const baseBorrowSchema = z.object({
-  returnDate: z
+  returnDate: z.coerce
     .date()
     .optional()
     .refine(date => !!date, { message: 'Return date is required' })
