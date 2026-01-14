@@ -66,10 +66,12 @@ export const transactionService = {
     startDate?: string;
     endDate?: string;
   }): Promise<{ transactions: TransactionPopulated[] }> {
-    const { transactions } =
-      await api.get<TransactionsResponse>('/transactions/me', {
+    const { transactions } = await api.get<TransactionsResponse>(
+      '/transactions/me',
+      {
         params,
-      });
+      }
+    );
     return { transactions };
   },
 
@@ -89,6 +91,10 @@ export const transactionService = {
       data
     );
     return transaction;
+  },
+
+  async completeTransaction(id: string): Promise<TransactionPopulated> {
+    return this.updateTransaction(id, { returned: true });
   },
 
   async getMostBorrowedItem(): Promise<MostBorrowedItem | null> {
