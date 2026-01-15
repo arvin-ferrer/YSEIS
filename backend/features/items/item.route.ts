@@ -9,6 +9,7 @@ import {
 import { authenticate, authorize, Role } from '../../middleware/auth';
 import { validate } from '../../middleware/validate';
 import { itemSchema, updateItemSchema } from '@schemas/itemSchema';
+import { createItemAvatarSignedUrl } from './item.controller';
 
 const itemsRouter = express.Router();
 
@@ -112,6 +113,7 @@ itemsRouter.get('/:id', getItemById);
  *       '401':
  *         description: Unauthorized
  */
+
 itemsRouter.post(
   '/',
   authenticate,
@@ -119,6 +121,13 @@ itemsRouter.post(
   fillCustodianFromAuth,
   validate(itemSchema),
   createItem
+);
+
+itemsRouter.post(
+  '/avatar/signed-url',
+  authenticate,
+  authorize(Role.ADMIN),
+  createItemAvatarSignedUrl
 );
 
 itemsRouter.put(

@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import ItemModel from './item.model';
 import { UserModel } from '../users/user.model';
 import { NotFoundError } from '../../errors';
+import { createItemAvatarSignedUrl as createItemAvatarSignedUrlService } from '../../services/item.r2.service';
 
 // GET api/items
 export const getItems = async (
@@ -129,6 +130,7 @@ export const createItem = async (
     const newItem = new ItemModel({
       ...payload,
       custodian,
+      avatar: payload.avatar,
       status: payload.status ?? 'available',
     });
 
@@ -196,4 +198,31 @@ export const deleteItem = async (
   }
 };
 
-export default { getItems, getItemById, createItem, updateItem, deleteItem };
+export const createItemAvatarSignedUrl = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { filename, contentType } = req.body;
+
+    if (!contentType) {
+      return res.status(400).json({ message: 'contentType is required' });
+    }
+
+    const result = await createItemAvatarSignedUrlService(contentType);
+
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export default {
+  getItems,
+  getItemById,
+  createItem,
+  updateItem,
+  deleteItem,
+  createItemAvatarSignedUrl,
+};

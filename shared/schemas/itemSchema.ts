@@ -6,7 +6,16 @@ const objectIdSchema = z
 
 export const itemSchema = z.object({
   id: objectIdSchema.optional(),
-  avatar: z.url('Avatar must be a valid URL'),
+  avatar: z
+    .string()
+    .min(1, 'Avatar is required')
+    // This allows URLs, blobs, or plain strings (filenames)
+    .refine(
+      val =>
+        val.startsWith('http') || val.startsWith('blob:') || val.length > 0,
+      { message: 'Must be a valid URL or local file path' }
+    )
+    .optional(),
   name: z.string().min(1, 'Name is required'),
   type: z.string().min(1, 'Type is required'),
   quantity: z.number().int().nonnegative('Quantity must be 0 or more'),

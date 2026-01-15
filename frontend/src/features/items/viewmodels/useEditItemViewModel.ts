@@ -8,6 +8,7 @@ import type {
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { useImageUpload } from '@/hooks/useImageUpload';
 
 type EditItemValidationErrors = Partial<Record<keyof SchemaUpdateItem, string>>;
 
@@ -27,10 +28,32 @@ export function useEditItemViewModel({
     location: item?.location,
   });
   const [errors, setErrors] = useState<EditItemValidationErrors>({});
+  const { upload } = useImageUpload();
 
   const updateItemMutation = useMutation({
-    mutationFn: (data: { id: string; payload: SchemaUpdateItem }) =>
-      itemService.updateItem(data.id, data.payload),
+    mutationFn: async ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: SchemaUpdateItem;
+    }) => {
+      let avatar = payload.avatar;
+
+      // 🔥 Upload ONLY if changed
+      if (avatar && !avatar.startsWith('https://')) {
+        avatar = await upload(avatar);
+      }
+
+      if (avatar?.startsWith('blob:') || avatar?.startsWith('data:')) {
+        avatar = await upload(avatar);
+      }
+
+      return itemService.updateItem(id, {
+        ...payload,
+        avatar,
+      });
+    },
     onSuccess: (data: Item) => {
       // Refetch current paginated items queries so pagination and counts are updated
       void queryClient.refetchQueries({ queryKey: ['items'], type: 'all' });

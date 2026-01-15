@@ -113,7 +113,12 @@ export function ItemTable({
                       {/* show initials for broken avatar links */}
                       <Avatar className="h-9 w-9 rounded-sm">
                         <AvatarImage
-                          src={item.avatar}
+                          // If item.avatar is just a UUID, add the base URL here
+                          src={
+                            item.avatar.startsWith('http')
+                              ? item.avatar
+                              : `https://your-public-url.r2.dev/${item.avatar}`
+                          }
                           alt={item.name}
                           className="object-cover"
                         />

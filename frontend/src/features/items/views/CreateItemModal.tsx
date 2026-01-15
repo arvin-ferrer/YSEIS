@@ -73,13 +73,28 @@ export function CreateItemModal({
               <FieldLabel htmlFor="avatar"> Avatar (WIP) </FieldLabel>
               <Input
                 id="avatar"
-                type="text"
-                placeholder="Item avatar"
-                value={form.avatar}
-                onChange={e => setField('avatar', e.target.value)}
+                type="file"
+                accept="image/*"
+                onChange={e => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+
+                  const objectUrl = URL.createObjectURL(file);
+
+                  setField('avatar', objectUrl);
+                }}
                 aria-invalid={!!errors.avatar}
               />
               <FieldError>{errors.avatar}</FieldError>
+
+              {/* Preview */}
+              {form.avatar && (
+                <img
+                  src={form.avatar}
+                  alt="Preview"
+                  className="mt-2 h-24 w-24 object-cover rounded-md"
+                />
+              )}
             </Field>
           </FieldGroup>
           <FieldGroup>
@@ -101,13 +116,10 @@ export function CreateItemModal({
               <FieldLabel htmlFor="custodian"> Custodian </FieldLabel>
               <Combobox
                 items={options}
-                value={form.custodian}
+                value={form.custodian ?? ''}
                 onValueChange={val => {
                   console.log(val);
-                  setField(
-                    'custodian' as any,
-                    val === '' ? undefined : (val as any)
-                  );
+                  setField('custodian', val || undefined);
                 }}
               >
                 <ComboboxInput

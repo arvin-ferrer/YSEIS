@@ -1,6 +1,7 @@
-import express, { Request, Response } from 'express';
 import dotenv from 'dotenv';
+dotenv.config();
 
+import express, { Request, Response } from 'express';
 import mongoose from 'mongoose';
 
 mongoose.plugin(schema => {
@@ -26,8 +27,6 @@ import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swagger';
 import { errorHandler } from './middleware/error';
 import { startNotificationScheduler } from './features/notifications/notification.cron';
-
-dotenv.config();
 
 const app = express();
 

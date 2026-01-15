@@ -1,3 +1,4 @@
+import { useImageUpload } from '@/hooks/useImageUpload';
 import { queryClient } from '@/lib/queryClient';
 import { itemService } from '@/services/itemService';
 import { itemSchema } from '@schemas/itemSchema';
@@ -28,9 +29,22 @@ export function useCreateItemViewModel({
 } = {}) {
   const [form, setForm] = useState<SchemaItem>({ ...defaultForm });
   const [errors, setErrors] = useState<CreateItemValidationErrors>({});
+  const { upload } = useImageUpload();
 
   const createItemMutation = useMutation({
-    mutationFn: (payload: SchemaItem) => itemService.createItem(payload),
+    mutationFn: async (payload: SchemaItem) => {
+      let avatar = payload.avatar;
+
+      if (avatar && !avatar.startsWith('http')) {
+        avatar = await upload(avatar);
+      }
+
+      if (avatar?.startsWith('blob:') || avatar?.startsWith('data:')) {
+        avatar = await upload(avatar);
+      }
+
+      return itemService.createItem({ ...payload, avatar });
+    },
     onSuccess: (data: Item) => {
       // Refetch current paginated items queries so pagination and counts are updated
       void queryClient.refetchQueries({ queryKey: ['items'], type: 'all' });
@@ -82,7 +96,7 @@ export function useCreateItemViewModel({
     return false;
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (!validate()) return;
     createItemMutation.mutate(form);
   };
